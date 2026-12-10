@@ -93,8 +93,15 @@ export function deleteProject(id: number): Promise<void> {
   return request<void>(`/projects/${id}`, { method: "DELETE" });
 }
 
-export function getProjectSummary(id: number): Promise<ProjectSummary> {
-  return request<ProjectSummary>(`/projects/${id}/summary`);
+export function getProjectSummary(
+  id: number,
+  range: { fromDate?: string; toDate?: string } = {},
+): Promise<ProjectSummary> {
+  const params = new URLSearchParams();
+  if (range.fromDate) params.set("from_date", range.fromDate);
+  if (range.toDate) params.set("to_date", range.toDate);
+  const query = params.toString();
+  return request<ProjectSummary>(`/projects/${id}/summary${query ? `?${query}` : ""}`);
 }
 
 export function suggestCategories(projectId: number): Promise<string[]> {

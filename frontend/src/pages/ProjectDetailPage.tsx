@@ -21,7 +21,7 @@ export function ProjectDetailPage() {
   const [filters, setFilters] = useState<{ fromDate?: string; toDate?: string; category?: string }>({});
   const [offset, setOffset] = useState(0);
 
-  const { summary, loading: summaryLoading, refresh: refreshSummary } = useProjectSummary(id);
+  const { summary, refresh: refreshSummary } = useProjectSummary(id, filters.fromDate, filters.toDate);
   const { transactions, refresh: refreshTransactions } = useTransactions(id, {
     ...filters,
     limit: PAGE_SIZE,
@@ -45,11 +45,14 @@ export function ProjectDetailPage() {
     return <p className={`p-6 ${negativeText}`}>Progetto non valido.</p>;
   }
 
-  if (summaryLoading || !summary) {
+  if (!summary) {
     return <p className="p-6 text-sm text-gray-500 dark:text-gray-400">Caricamento...</p>;
   }
 
   const balance = Number(summary.balance);
+  const periodLabel =
+    activePreset(filters) ??
+    `${filters.fromDate ?? "inizio"} → ${filters.toDate ?? "oggi"}`; // date impostate a mano
 
   return (
     <div>
@@ -68,11 +71,13 @@ export function ProjectDetailPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className={`p-4 ${cardClass}`}>
-          <h2 className="mb-2 text-lg font-semibold">Andamento saldo</h2>
+          <h2 className="text-lg font-semibold">Saldo nel periodo</h2>
+          <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{periodLabel}</p>
           <BalanceChart data={summary.cumulative} />
         </div>
         <div className={`p-4 ${cardClass}`}>
-          <h2 className="mb-2 text-lg font-semibold">Entrate/uscite per mese</h2>
+          <h2 className="text-lg font-semibold">Entrate e uscite</h2>
+          <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{periodLabel}</p>
           <FlowChart data={summary.flow} />
         </div>
       </div>
@@ -88,7 +93,8 @@ export function ProjectDetailPage() {
               aria-pressed={active}
               onClick={() => {
                 setOffset(0);
-                setFilters((f) => ({ ...f, ...presetRange(p) }));
+                // "Tutto" restituisce {}: senza azzerare esplicitamente le date, resterebbero quelle di prima
+                setFilters((f) => ({ ...f, fromDate: undefined, toDate: undefined, ...presetRange(p) }));
               }}
               className={`whitespace-nowrap rounded-full border px-3 py-1 ${
                 active

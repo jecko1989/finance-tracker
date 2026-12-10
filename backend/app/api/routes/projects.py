@@ -1,6 +1,7 @@
+from datetime import date
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
@@ -67,11 +68,13 @@ def delete_project(
 @router.get("/{project_id}/summary", response_model=ProjectSummary)
 def get_project_summary(
     project_id: int,
+    from_date: date | None = Query(default=None),
+    to_date: date | None = Query(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ProjectSummary:
     project_service.get_project_or_404(db, current_user.id, project_id)
-    return summary_service.get_project_summary(db, project_id)
+    return summary_service.get_project_summary(db, project_id, from_date, to_date)
 
 
 @router.get("/{project_id}/categories/suggest", response_model=list[str])

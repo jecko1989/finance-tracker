@@ -112,4 +112,25 @@ describe("ProjectDetailPage", () => {
     );
     expect(vi.mocked(api.suggestCategories).mock.calls.length).toBeGreaterThan(suggestCallsBefore);
   });
+
+  it("period chips also reload the charts, and 'Tutto' clears the dates", async () => {
+    renderPage();
+    await screen.findByText("120.50 €");
+
+    fireEvent.click(screen.getByRole("button", { name: "7 giorni" }));
+    await waitFor(() => {
+      const [, range] = vi.mocked(api.getProjectSummary).mock.calls.at(-1)!;
+      expect(range?.fromDate).toBeTruthy();
+    });
+    expect(vi.mocked(api.getTransactions).mock.calls.at(-1)![1]?.fromDate).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tutto" }));
+    await waitFor(() => {
+      const [, range] = vi.mocked(api.getProjectSummary).mock.calls.at(-1)!;
+      expect(range?.fromDate).toBeUndefined();
+      expect(range?.toDate).toBeUndefined();
+    });
+    expect(vi.mocked(api.getTransactions).mock.calls.at(-1)![1]?.fromDate).toBeUndefined();
+    expect(screen.getByRole("button", { name: "Tutto" })).toHaveAttribute("aria-pressed", "true");
+  });
 });
