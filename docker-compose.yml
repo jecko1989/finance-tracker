@@ -2,6 +2,7 @@ services:
   backend:
     build: ./backend
     environment:
+      ENVIRONMENT: production   # attiva il rifiuto di JWT_SECRET/ADMIN_PASSWORD deboli o placeholder
       DATABASE_URL: sqlite:////data/finance_tracker.db
       JWT_SECRET: ${JWT_SECRET:?serve un JWT_SECRET}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}

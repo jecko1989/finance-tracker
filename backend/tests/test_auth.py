@@ -22,7 +22,7 @@ def test_login_wrong_password(client, db_session):
 def test_change_password_requires_old_password(client, auth_headers):
     response = client.post(
         "/auth/change-password",
-        json={"old_password": "wrong", "new_password": "newpass"},
+        json={"old_password": "wrong", "new_password": "newpass123"},
         headers=auth_headers,
     )
     assert response.status_code == 401
@@ -31,12 +31,12 @@ def test_change_password_requires_old_password(client, auth_headers):
 def test_change_password_success(client, auth_headers):
     response = client.post(
         "/auth/change-password",
-        json={"old_password": "testpass", "new_password": "newpass"},
+        json={"old_password": "testpass", "new_password": "newpass123"},
         headers=auth_headers,
     )
     assert response.status_code == 204
 
-    login_response = client.post("/auth/login", json={"username": "testuser", "password": "newpass"})
+    login_response = client.post("/auth/login", json={"username": "testuser", "password": "newpass123"})
     assert login_response.status_code == 200
 
 

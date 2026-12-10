@@ -5,9 +5,17 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.models.user import User
 
 
+# Hash fittizio: con utente inesistente si esegue comunque bcrypt, cosi' i tempi di risposta
+# non rivelano quali username esistono.
+_DUMMY_HASH = hash_password("dummy-password-for-timing")
+
+
 def authenticate_user(db: Session, username: str, password: str) -> User | None:
     user = db.query(User).filter(User.username == username).first()
-    if user is None or not verify_password(password, user.password_hash):
+    if user is None:
+        verify_password(password, _DUMMY_HASH)
+        return None
+    if not verify_password(password, user.password_hash):
         return None
     return user
 
