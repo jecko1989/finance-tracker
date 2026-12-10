@@ -8,6 +8,7 @@ import { useCategorySuggestions } from "../hooks/useCategorySuggestions";
 import { useProjectSummary } from "../hooks/useProjectSummary";
 import { useTransactions } from "../hooks/useTransactions";
 import * as api from "../services/api";
+import { btnPrimary, btnSecondary, cardClass, filterInputClass, negativeText, positiveText } from "../styles";
 import { DATE_PRESETS, activePreset, presetRange } from "../utils/datePresets";
 import type { Transaction } from "../types";
 
@@ -41,39 +42,36 @@ export function ProjectDetailPage() {
   }
 
   if (Number.isNaN(id)) {
-    return <p className="p-6 text-red-600">Progetto non valido.</p>;
+    return <p className={`p-6 ${negativeText}`}>Progetto non valido.</p>;
   }
 
   if (summaryLoading || !summary) {
-    return <p className="p-6">Caricamento...</p>;
+    return <p className="p-6 text-sm text-gray-500 dark:text-gray-400">Caricamento...</p>;
   }
 
   const balance = Number(summary.balance);
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <Link to="/" className="text-sm text-slate-500 hover:underline">
+    <div>
+      <Link to="/" className="text-sm text-gray-500 hover:underline dark:text-gray-400">
         ← Progetti
       </Link>
 
       <div className="mt-2 flex items-center justify-between">
-        <p className={`text-3xl font-bold ${balance >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+        <p className={`text-3xl font-bold ${balance >= 0 ? positiveText : negativeText}`}>
           {balance.toFixed(2)} €
         </p>
-        <button
-          onClick={() => setCreating(true)}
-          className="rounded bg-slate-800 px-3 py-2 text-sm text-white"
-        >
+        <button onClick={() => setCreating(true)} className={btnPrimary}>
           Nuova transazione
         </button>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div>
+        <div className={`p-4 ${cardClass}`}>
           <h2 className="mb-2 text-lg font-semibold">Andamento saldo</h2>
           <BalanceChart data={summary.cumulative} />
         </div>
-        <div>
+        <div className={`p-4 ${cardClass}`}>
           <h2 className="mb-2 text-lg font-semibold">Entrate/uscite per mese</h2>
           <FlowChart data={summary.flow} />
         </div>
@@ -93,7 +91,9 @@ export function ProjectDetailPage() {
                 setFilters((f) => ({ ...f, ...presetRange(p) }));
               }}
               className={`whitespace-nowrap rounded-full border px-3 py-1 ${
-                active ? "border-slate-800 bg-slate-800 text-white" : "bg-white text-slate-700"
+                active
+                  ? "border-blue-600 bg-blue-600 text-white"
+                  : "border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200"
               }`}
             >
               {p}
@@ -101,7 +101,7 @@ export function ProjectDetailPage() {
           );
         })}
       </div>
-      <div className="mb-3 flex gap-2 text-sm">
+      <div className="mb-3 flex flex-wrap gap-2 text-sm">
         <input
           type="date"
           value={filters.fromDate ?? ""}
@@ -109,7 +109,7 @@ export function ProjectDetailPage() {
             setOffset(0);
             setFilters((f) => ({ ...f, fromDate: e.target.value || undefined }));
           }}
-          className="rounded border px-2 py-1"
+          className={filterInputClass}
         />
         <input
           type="date"
@@ -118,7 +118,7 @@ export function ProjectDetailPage() {
             setOffset(0);
             setFilters((f) => ({ ...f, toDate: e.target.value || undefined }));
           }}
-          className="rounded border px-2 py-1"
+          className={filterInputClass}
         />
         <input
           placeholder="Categoria"
@@ -127,7 +127,7 @@ export function ProjectDetailPage() {
             setOffset(0);
             setFilters((f) => ({ ...f, category: e.target.value || undefined }));
           }}
-          className="rounded border px-2 py-1"
+          className={filterInputClass}
         />
       </div>
 
@@ -137,14 +137,14 @@ export function ProjectDetailPage() {
         <button
           onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
           disabled={offset === 0}
-          className="rounded border px-3 py-1 disabled:opacity-40"
+          className={btnSecondary}
         >
           Precedenti
         </button>
         <button
           onClick={() => setOffset((o) => o + PAGE_SIZE)}
           disabled={transactions.length < PAGE_SIZE}
-          className="rounded border px-3 py-1 disabled:opacity-40"
+          className={btnSecondary}
         >
           Successive
         </button>
