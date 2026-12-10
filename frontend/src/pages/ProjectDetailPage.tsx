@@ -8,6 +8,7 @@ import { useCategorySuggestions } from "../hooks/useCategorySuggestions";
 import { useProjectSummary } from "../hooks/useProjectSummary";
 import { useTransactions } from "../hooks/useTransactions";
 import * as api from "../services/api";
+import { DATE_PRESETS, activePreset, presetRange } from "../utils/datePresets";
 import type { Transaction } from "../types";
 
 const PAGE_SIZE = 20;
@@ -79,6 +80,27 @@ export function ProjectDetailPage() {
       </div>
 
       <h2 className="mb-2 mt-8 text-lg font-semibold">Transazioni</h2>
+      <div className="mb-2 flex gap-2 overflow-x-auto pb-1 text-sm" role="group" aria-label="Periodo">
+        {DATE_PRESETS.map((p) => {
+          const active = activePreset(filters) === p;
+          return (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                setOffset(0);
+                setFilters((f) => ({ ...f, ...presetRange(p) }));
+              }}
+              className={`whitespace-nowrap rounded-full border px-3 py-1 ${
+                active ? "border-slate-800 bg-slate-800 text-white" : "bg-white text-slate-700"
+              }`}
+            >
+              {p}
+            </button>
+          );
+        })}
+      </div>
       <div className="mb-3 flex gap-2 text-sm">
         <input
           type="date"
